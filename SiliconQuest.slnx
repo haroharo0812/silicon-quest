@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SiliconQuest.App/SiliconQuest.App.csproj" />
+    <Project Path="src/SiliconQuest.Core/SiliconQuest.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SiliconQuest.Tests/SiliconQuest.Tests.csproj" />
+  </Folder>
+</Solution>

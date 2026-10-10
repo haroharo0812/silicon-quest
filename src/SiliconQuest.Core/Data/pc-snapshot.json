@@ -1,0 +1,155 @@
+{
+  "TakenAt": "2026-10-10 12:51",
+  "FromThisPc": true,
+  "SmbiosVersion": "3.5",
+  "BiosVendor": "American Megatrends International, LLC.",
+  "BiosVersion": "5.27",
+  "BiosDate": "06/05/2023",
+  "SystemMaker": "Default string",
+  "SystemProduct": "Default string",
+  "BoardMaker": "Default string",
+  "BoardProduct": "Default string",
+  "Chassis": "デスクトップ",
+  "CpuName": "Intel(R) N95",
+  "CpuSocket": "U3E1",
+  "CpuVoltage": 1,
+  "CpuExternalClockMhz": 100,
+  "CpuMaxMhz": 3400,
+  "CpuCores": 4,
+  "CpuThreads": 4,
+  "Memory": [
+    {
+      "Locator": "Controller0-ChannelA-DIMM0",
+      "SizeMb": 16384,
+      "Type": "DDR4",
+      "FormFactor": "SO-DIMM",
+      "SpeedMts": 2667,
+      "ConfiguredMts": 2400,
+      "VoltageMv": 1200,
+      "Maker": "0x0E9D",
+      "Part": "KINSOTIN16GB2666MHZ"
+    }
+  ],
+  "Slots": [
+    {
+      "Name": "Slot 1",
+      "Type": "PCI Express",
+      "InUse": false
+    },
+    {
+      "Name": "Slot 2",
+      "Type": "PCI Express",
+      "InUse": false
+    },
+    {
+      "Name": "Slot 3",
+      "Type": "PCI Express",
+      "InUse": false
+    },
+    {
+      "Name": "Slot 4",
+      "Type": "PCI Express",
+      "InUse": false
+    },
+    {
+      "Name": "Slot 5",
+      "Type": "PCI Express",
+      "InUse": false
+    }
+  ],
+  "Pci": [
+    {
+      "Vendor": "8086",
+      "Device": "4618",
+      "Name": "PCI 標準ホスト CPU ブリッジ",
+      "Class": "System"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "46D2",
+      "Name": "Intel(R) UHD Graphics",
+      "Class": "Display"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "54ED",
+      "Name": "Intel(R) USB 3.10 eXtensible Host Controller - 1.20 (Microsoft)",
+      "Class": "USB"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "54EF",
+      "Name": "Shared SRAM - 54EF",
+      "Class": "System"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "54E0",
+      "Name": "Intel(R) Management Engine Interface #1",
+      "Class": "System"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "54D3",
+      "Name": "標準 SATA AHCI コントローラー",
+      "Class": "HDC"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "54C4",
+      "Name": "Intel SD Host Controller",
+      "Class": "SDHost"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "54BE",
+      "Name": "PCI Express Root Port #7 - 54BE",
+      "Class": "System"
+    },
+    {
+      "Vendor": "10EC",
+      "Device": "8168",
+      "Name": "Realtek PCIe GbE Family Controller",
+      "Class": "Net"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "54B0",
+      "Name": "PCI Express Root Port #9 - 54B0",
+      "Class": "System"
+    },
+    {
+      "Vendor": "10EC",
+      "Device": "C821",
+      "Name": "Realtek 8821CE Wireless LAN 802.11ac PCI-E NIC",
+      "Class": "Net"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "5482",
+      "Name": "LPC/eSPI - 5482",
+      "Class": "System"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "54C8",
+      "Name": "High Definition Audio コントローラー",
+      "Class": "System"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "54A3",
+      "Name": "SMBus - 54A3",
+      "Class": "System"
+    },
+    {
+      "Vendor": "8086",
+      "Device": "54A4",
+      "Name": "SPI (flash) Controller - 54A4",
+      "Class": "System"
+    }
+  ],
+  "DeviceNodes": 114,
+  "UsbDevices": 9,
+  "SmbiosStructures": 118
+}
