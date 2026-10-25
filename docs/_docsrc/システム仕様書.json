@@ -1,0 +1,2267 @@
+{
+ "system": "シリコンクエスト ～砂から基板へ～",
+ "doc": "システム仕様書",
+ "subtitle": "C# WinForms (.NET 10・外部パッケージなし) の 384×216 ドット絵エンジンで、半導体・基板・製造工程を 12 ステージと実験室で解説するアプリ",
+ "out": "../システム仕様書.pdf",
+ "cover": [
+  [
+   "版数",
+   "第 1.0 版"
+  ],
+  [
+   "発行日",
+   "2026-10-25"
+  ],
+  [
+   "対象",
+   "SiliconQuest.exe 1.0.0 (SiliconQuest.App.csproj の Version)"
+  ],
+  [
+   "動作環境",
+   "Windows 10/11 x64・.NET 10 デスクトップランタイム"
+  ]
+ ],
+ "history": [
+  [
+   "第 1.0 版",
+   "2026-10-25",
+   "初版"
+  ]
+ ],
+ "chapters": [
+  {
+   "title": "システム概要",
+   "sections": [
+    {
+     "title": "目的と範囲",
+     "blocks": [
+      {
+       "items": [
+        [
+         "目的",
+         "半導体の挙動 → マザーボード (基板側) の挙動 → 材料から各工場を経て出荷されるまでを、PC・スマホ・ハイクラスサーバー・電子デバイスの 4 種で比べながら学べるようにする"
+        ],
+        [
+         "対象業務",
+         "学習 (個人学習・教材)"
+        ],
+        [
+         "利用者",
+         "1 人の学習者。アカウント・権限の区別は無い"
+        ],
+        [
+         "範囲",
+         "12 ステージ 75 コマの台本とアニメーション、クイズと採点、進み具合の保存、用語ずかん 64 語、実験室 7 タブの模型計算、この PC の SMBIOS・PCI の読み取り、自動撮影"
+        ],
+        [
+         "対象外",
+         "ネットワーク通信、データベース、利用者による台本の編集、多言語化、実物の測定 (模型の値は傾向をつかむ計算)"
+        ],
+        [
+         "前提",
+         "台詞と画面の事実は 2026-10-10 に調べた一次情報・報道にもとづく (docs/調査メモ.md)。数値の多くは推定であり、画面に確かさの札を出す"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "システム構成",
+   "sections": [
+    {
+     "title": "構成図",
+     "blocks": [
+      {
+       "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='660' height='225' viewBox='0 0 660 225' font-family='Yu Gothic UI' font-size='12'><defs><marker id='a' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='#52606d'/></marker></defs><rect x='10' y='20' width='200' height='70' rx='6' fill='#eef3fa' stroke='#1b7a5a'/><text x='110.0' y='52.0' text-anchor='middle'>SiliconQuest.App (WinForms)</text><text x='110.0' y='66.0' text-anchor='middle'>GameForm・Program・Shots</text><rect x='230' y='20' width='200' height='70' rx='6' fill='#eef3fa' stroke='#1b7a5a'/><text x='330.0' y='52.0' text-anchor='middle'>Engine</text><text x='330.0' y='66.0' text-anchor='middle'>Game・Scene・PixelCanvas・Ui・Sfx</text><rect x='450' y='20' width='200' height='70' rx='6' fill='#eef3fa' stroke='#1b7a5a'/><text x='550.0' y='52.0' text-anchor='middle'>Scenes / Art</text><text x='550.0' y='66.0' text-anchor='middle'>7 画面・75 場面の描画</text><rect x='10' y='140' width='150' height='70' rx='6' fill='#eef3fa' stroke='#1b7a5a'/><text x='85.0' y='172.0' text-anchor='middle'>Content</text><text x='85.0' y='186.0' text-anchor='middle'>StageCatalog・QuestFacts</text><rect x='170' y='140' width='150' height='70' rx='6' fill='#eef3fa' stroke='#1b7a5a'/><text x='245.0' y='165.0' text-anchor='middle'>Sim</text><text x='245.0' y='179.0' text-anchor='middle'>Semi・Mosfet・Power</text><text x='245.0' y='193.0' text-anchor='middle'>Channel・Yield</text><rect x='330' y='140' width='150' height='70' rx='6' fill='#eef3fa' stroke='#1b7a5a'/><text x='405.0' y='165.0' text-anchor='middle'>Knowledge / Game</text><text x='405.0' y='179.0' text-anchor='middle'>Devices・SupplyChain</text><text x='405.0' y='193.0' text-anchor='middle'>GameProgress</text><rect x='490' y='140' width='160' height='70' rx='6' fill='#eef3fa' stroke='#1b7a5a'/><text x='570.0' y='165.0' text-anchor='middle'>Lab / Pixel</text><text x='570.0' y='179.0' text-anchor='middle'>PcProbe・Sprites</text><text x='570.0' y='193.0' text-anchor='middle'>Palette</text><line x1='210' y1='55' x2='230' y2='55' stroke='#52606d' marker-end='url(#a)'/><line x1='430' y1='55' x2='450' y2='55' stroke='#52606d' marker-end='url(#a)'/><line x1='330' y1='90' x2='245' y2='140' stroke='#52606d' marker-end='url(#a)'/><line x1='330' y1='90' x2='405' y2='140' stroke='#52606d' marker-end='url(#a)'/><line x1='330' y1='90' x2='85' y2='140' stroke='#52606d' marker-end='url(#a)'/><line x1='550' y1='90' x2='570' y2='140' stroke='#52606d' marker-end='url(#a)'/></svg>",
+       "cap": "ソフトウェア構成",
+       "desc": "App プロジェクト (WinForms) がエンジンと画面・アニメーションを持ち、UI に依存しない Core プロジェクト (台本・模型・知識・進み具合・PC の読み取り・ドット絵) を参照する。"
+      }
+     ]
+    },
+    {
+     "title": "技術スタック",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "内容"
+        ],
+        "widths": [
+         "40mm",
+         ""
+        ],
+        "rows": [
+         [
+          "言語・実行環境",
+          "C# / .NET 10 (App: net10.0-windows WinExe、Core: net10.0 クラスライブラリ、Tests: net10.0-windows)"
+         ],
+         [
+          "UI",
+          "Windows Forms。GameForm 1 枚に 384×216 の Bitmap を NearestNeighbor で整数倍描画。約 15ms 間隔のタイマーで更新"
+         ],
+         [
+          "描画",
+          "System.Drawing (GDI+)。16 色パレット (PICO-8 と同じ並び)、ＭＳ ゴシック相当のドットフォント表示 (非アンチエイリアス)"
+         ],
+         [
+          "音",
+          "System.Media.SoundPlayer に生成した WAV (矩形波の音列 6 種)"
+         ],
+         [
+          "OS の API",
+          "kernel32 GetSystemFirmwareTable('RSMB')、cfgmgr32 (CM_Locate_DevNode 等)、レジストリ HKLM\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0"
+         ],
+         [
+          "保存",
+          "System.Text.Json (progress.json・pc.json)"
+         ],
+         [
+          "外部パッケージ",
+          "なし (テストも自作の最小ランナー)"
+         ],
+         [
+          "ソリューション",
+          "SiliconQuest.slnx (3 プロジェクト)"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "フォルダー構成",
+     "blocks": [
+      {
+       "code": "silicon-quest\n├ SiliconQuest.slnx\n├ 起動.cmd                     dist が無ければ発行してから起動\n├ dist\\                        発行済みの実行ファイル (SiliconQuest.exe ほか)\n├ src\\SiliconQuest.Core\\       UI に依存しない部分\n│ ├ Content\\  Models.cs (Stage/Beat/QuizQuestion/Term/Phase)・StageCatalog.cs (台本)・QuestFacts.cs (差し込み値)\n│ ├ Sim\\      Semi・Mosfet (+Logic・Memory)・Power・Channel・Yield (模型)\n│ ├ Knowledge\\ Devices.cs (4 種の機器・6 チップ)・SupplyChain.cs (工程表)\n│ ├ Lab\\      PcProbe.cs (SMBIOS・PCI の読み取り)\n│ ├ Game\\     GameProgress.cs (進み具合)\n│ ├ Pixel\\    Sprites.cs (パレット・スプライト)\n│ └ Data\\     pc-snapshot.json (埋め込みの控え)\n├ src\\SiliconQuest.App\\        WinForms\n│ ├ Program.cs・GameForm.cs・Shots.cs・app.ico\n│ ├ Engine\\   Game.cs (Scene/Game)・PixelCanvas.cs・Ui.cs・Sfx.cs\n│ ├ Art\\      StageArt.cs ほか 4 ファイル (75 場面)\n│ └ Scenes\\   Title・Map・Stage・Quiz・Result・Glossary・Lab\n├ tests\\SiliconQuest.Tests\\    自作ランナーのテスト 43 件\n└ docs\\                        screenshots (94 枚)・調査メモ.md・本書"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "機能仕様",
+   "sections": [
+    {
+     "title": "機能一覧",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "機能 ID",
+         "機能",
+         "実装",
+         "概要"
+        ],
+        "widths": [
+         "16mm",
+         "34mm",
+         "44mm",
+         ""
+        ],
+        "rows": [
+         [
+          "F01",
+          "起動",
+          "Program.Main",
+          "引数 --shots の判定、この PC の読み取り、進み具合の読み込み、GameForm の表示"
+         ],
+         [
+          "F02",
+          "ゲームループ",
+          "GameForm.Tick / Game.Update / Draw",
+          "経過時間 (最大 0.1 秒) で画面を進め、キャンバスに描いて拡大表示"
+         ],
+         [
+          "F03",
+          "画面切替",
+          "Game.Go",
+          "ディザのフェード (4 倍速で 0→1→0) で次の Scene に替える"
+         ],
+         [
+          "F04",
+          "タイトル",
+          "TitleScene",
+          "メニュー 4 項目"
+         ],
+         [
+          "F05",
+          "ステージ選択",
+          "MapScene",
+          "12 ノード、鍵 (前のステージ未クリア)、★"
+         ],
+         [
+          "F06",
+          "ステージ再生",
+          "StageScene",
+          "コマの描画、文字送り、自動再生、戻る"
+         ],
+         [
+          "F07",
+          "クイズ",
+          "QuizScene",
+          "選択肢の並べ替え、選び直し、正解までの回数の記録"
+         ],
+         [
+          "F08",
+          "採点・記録",
+          "ResultScene / GameProgress",
+          "得点・★・最高点の記録と保存"
+         ],
+         [
+          "F09",
+          "用語ずかん",
+          "GlossaryScene",
+          "64 語、クリア済みステージの分だけ表示"
+         ],
+         [
+          "F10",
+          "実験室",
+          "LabScene",
+          "7 タブの模型計算と表示"
+         ],
+         [
+          "F11",
+          "この PC の読み取り",
+          "PcProbe",
+          "SMBIOS・CPU 名・デバイスツリーを読み、pc.json に保存。失敗時は控え"
+         ],
+         [
+          "F12",
+          "差し込み値",
+          "QuestFacts",
+          "台詞の {key} を模型の計算値・実測値で置き換え"
+         ],
+         [
+          "F13",
+          "効果音",
+          "Sfx",
+          "6 種の音を生成して鳴らす。消音の切替"
+         ],
+         [
+          "F14",
+          "全画面・画面保存・操作説明",
+          "GameForm",
+          "F11・F12・F1"
+         ],
+         [
+          "F15",
+          "自動撮影",
+          "Shots.Run",
+          "全 94 画面を PNG に 2 倍で保存して終了"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "処理概要",
+     "blocks": [
+      {
+       "h3": "F01 起動"
+      },
+      {
+       "p": "ApplicationConfiguration.Initialize の後、引数に --shots <フォルダ> があれば F15 を行って終了コード 0 で終わる。無ければ PcProbe.TakeOrEmbedded(%APPDATA%\\SiliconQuest\\pc.json) でこの PC を調べ、GameProgress.Load(%APPDATA%\\SiliconQuest\\progress.json) で進み具合を読み、Game と GameForm を作って Application.Run する。"
+      },
+      {
+       "h3": "F06 ステージ再生"
+      },
+      {
+       "p": "入力: キー・クリック。処理: TextTime×TextSpeed 文字まで台詞を出す (4 文字ごとに効果音)。次へ: 出し終えていなければ全文表示、出し終えていれば次のコマ (場面 ID が変われば ArtTime を 0 に)、最後ならクイズへ。自動再生は出し終えて 2.6 秒後に次へ。出力: 画面。"
+      },
+      {
+       "h3": "F07 クイズ"
+      },
+      {
+       "p": "問題ごとに選択肢の順を乱数で入れ替える (種 = ステージ番号×97 + 問番号×13 + 起動からのミリ秒。撮影・テスト時はミリ秒を 0 として固定)。まちがえた選択肢は選べなくなり、正解するとその問の選択回数を記録する。3 問後に結果へ。Esc で中断すると記録しない。"
+      },
+      {
+       "h3": "F08 採点・記録"
+      },
+      {
+       "p": "得点 = Σ(1 回目 150・2 回目 50・それ以降 0)。★ = 一発正解数×3÷問題数 (整数)。結果画面を作った時点で Record(クリア=true、最高点・最高一発正解数は大きい方) を行い保存する。NEW RECORD は記録前の最高点を超えたとき。"
+      },
+      {
+       "h3": "F11 この PC の読み取り"
+      },
+      {
+       "p": "GetSystemFirmwareTable('RSMB') で SMBIOS を取り、型 0 (BIOS)・1 (システム)・2 (ボード)・3 (筐体)・4 (CPU)・9 (スロット)・17 (メモリ) を読む。CPU 名はレジストリの ProcessorNameString を優先。cfgmgr32 でデバイスツリーをたどり、PCI デバイス (ベンダー・デバイス ID・名前・クラス)、ノード数、USB 数を数える。製造番号・UUID・資産番号は読まない。SMBIOS 構造が 0 かつ PCI が 0 件なら控え (埋め込みの pc-snapshot.json) を使う。例外時も控え。"
+      },
+      {
+       "h3": "F15 自動撮影"
+      },
+      {
+       "p": "窓を開かずに Game を headless で作り (音なし・保存なし・この PC は調べず控え)、進み具合はステージ 1〜5 をクリア済みとして描く。タイトル・マップ (ステージ 6 選択)・全 75 コマ (台詞を出し終えた状態、ArtTime 4.5 秒)・クイズ (答える前/正解後)・結果・用語ずかん (21 番目を選択)・実験室 13 枚の計 94 枚を 2 倍で保存する。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "画面仕様",
+   "sections": [
+    {
+     "title": "画面一覧",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "画面 ID",
+         "クラス (ファイル)",
+         "役割",
+         "受けるキー"
+        ],
+        "widths": [
+         "16mm",
+         "50mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "G00",
+          "GameForm (GameForm.cs)",
+          "唯一のウィンドウ",
+          "F1・F11・F12・M・+/-。その他は現在の Scene へ"
+         ],
+         [
+          "G01",
+          "TitleScene (Scenes/TitleScene.cs)",
+          "タイトル",
+          "↑↓・Enter/Space/Z・L・Esc・クリック"
+         ],
+         [
+          "G02",
+          "MapScene (Scenes/MapScene.cs)",
+          "ワールドマップ",
+          "←→↑↓・Enter/Space/Z・G・L・Esc・クリック"
+         ],
+         [
+          "G03",
+          "StageScene (Scenes/StageScene.cs)",
+          "ステージ本編",
+          "Enter/Space/Z/→・←/Backspace・A・Esc・左右クリック"
+         ],
+         [
+          "G04",
+          "QuizScene (Scenes/QuizScene.cs)",
+          "クイズ",
+          "↑↓・Enter/Space/Z・1〜3・→ (解答後)・Esc・クリック"
+         ],
+         [
+          "G05",
+          "ResultScene (Scenes/ResultScene.cs)",
+          "結果",
+          "Enter/Space/Z/Esc・クリック (0.5 秒後から)"
+         ],
+         [
+          "G06",
+          "GlossaryScene (Scenes/GlossaryScene.cs)",
+          "用語ずかん",
+          "↑↓・PageUp/Down・Esc/Backspace/G・クリック・右クリック"
+         ],
+         [
+          "G07",
+          "LabScene (Scenes/LabScene.cs)",
+          "実験室 7 タブ",
+          "←→/Tab・↑↓・Q/E・T・S・M・R・Esc・クリック・右クリック"
+         ],
+         [
+          "G08",
+          "Ui.Help (Engine/Ui.cs)",
+          "操作説明 (重ね表示)",
+          "Esc/Enter/クリックで閉じる"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "クリック位置はウィンドウ座標からキャンバス座標 (384×216) に直して Scene に渡す。キャンバスの外 (黒帯) のクリックは無視する。"
+      }
+     ]
+    },
+    {
+     "title": "画面の座標と描画規則",
+     "blocks": [
+      {
+       "items": [
+        [
+         "キャンバス",
+         "W=384・H=216。描画倍率 = min(幅/384, 高さ/216) の整数 (最低 1)"
+        ],
+        [
+         "ステージの描画範囲",
+         "アニメーションは y=14〜146。会話窓は下部。会話窓の名札 (y142〜・x12〜96) に重なるため、絵の文字は y≤131 か x≥100 に置く"
+        ],
+        [
+         "台詞の長さ",
+         "1 コマ 3 行 (全角 29 文字×3 行) に収まること。テストで全コマを確認"
+        ],
+        [
+         "マップのノード座標",
+         "(18,112) (46,80) (74,112) (106,80) (134,112) (162,80) (190,112) (222,80) (252,112) (282,80) (316,112) (358,82)"
+        ],
+        [
+         "地方の帯",
+         "半導体 x0〜90 / 基板 90〜204 / チップ工場 204〜298 / 実装 298〜336 / 出荷 336〜384"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    },
+    {
+     "title": "入力の検証規則",
+     "blocks": [
+      {
+       "items": [
+        [
+         "鍵",
+         "ステージ n (n≥2) は n−1 がクリア済みのときだけ入れる"
+        ],
+        [
+         "クイズ",
+         "解答済みの問・まちがえた選択肢は選べない。3 番目の選択肢は選択肢が 3 つあるときだけ"
+        ],
+        [
+         "文字の速さ",
+         "10〜120 文字/秒に制限"
+        ],
+        [
+         "実験室の値",
+         "ゲート電圧 0〜1、D0 0.01〜1.0、負荷 0.01〜1.2 (最大電流比)、配線長 1〜40 inch、行の選択は 0〜件数−1 に制限"
+        ],
+        [
+         "結果画面",
+         "表示から 0.5 秒未満のキーは無視 (連打で飛ばさない)"
+        ]
+       ],
+       "head": "規則"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "データ仕様",
+   "sections": [
+    {
+     "title": "データベース",
+     "blocks": [
+      {
+       "p": "データベースは使わない。データは台本・模型の定数としてソースに持ち、利用者の状態だけを JSON ファイルに保存する。"
+      }
+     ]
+    },
+    {
+     "title": "progress.json (進み具合)",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "項目",
+         "型",
+         "既定",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "16mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Stages",
+          "Dictionary<int, StageRecord>",
+          "{}",
+          "ステージ番号ごとの記録"
+         ],
+         [
+          "Stages[n].Cleared",
+          "bool",
+          "false",
+          "クリア済み"
+         ],
+         [
+          "Stages[n].BestScore",
+          "int",
+          "0",
+          "最高点 (0〜450)"
+         ],
+         [
+          "Stages[n].BestCorrect",
+          "int",
+          "0",
+          "最高の一発正解数 (0〜3)"
+         ],
+         [
+          "Muted",
+          "bool",
+          "false",
+          "消音"
+         ],
+         [
+          "TextSpeed",
+          "int",
+          "40",
+          "文字/秒 (10〜120)"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "保存先 %APPDATA%\\SiliconQuest\\progress.json (インデント付き JSON)。読めない・壊れているときは空で始める。保存失敗は無視する。総得点 = 各ステージの最高点の合計。"
+      }
+     ]
+    },
+    {
+     "title": "pc.json / pc-snapshot.json (この PC)",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "項目",
+         "型",
+         "出どころ"
+        ],
+        "widths": [
+         "42mm",
+         "26mm",
+         ""
+        ],
+        "rows": [
+         [
+          "TakenAt",
+          "string",
+          "取得日時 yyyy-MM-dd HH:mm"
+         ],
+         [
+          "FromThisPc",
+          "bool",
+          "実測なら true (控えは false)"
+         ],
+         [
+          "SmbiosVersion / SmbiosStructures",
+          "string / int",
+          "SMBIOS の版・構造数"
+         ],
+         [
+          "BiosVendor / BiosVersion / BiosDate",
+          "string",
+          "SMBIOS 型 0"
+         ],
+         [
+          "SystemMaker / SystemProduct",
+          "string",
+          "型 1"
+         ],
+         [
+          "BoardMaker / BoardProduct",
+          "string",
+          "型 2"
+         ],
+         [
+          "Chassis",
+          "string",
+          "型 3 の筐体種別 (日本語)"
+         ],
+         [
+          "CpuName",
+          "string",
+          "レジストリ ProcessorNameString (無ければ型 4)"
+         ],
+         [
+          "CpuSocket / CpuVoltage / CpuExternalClockMhz / CpuMaxMhz / CpuCores / CpuThreads",
+          "string / double / int",
+          "型 4"
+         ],
+         [
+          "Memory[]",
+          "MemoryModule",
+          "型 17: Locator・SizeMb・Type・FormFactor・SpeedMts・ConfiguredMts・VoltageMv・Maker・Part"
+         ],
+         [
+          "Slots[]",
+          "SlotInfo",
+          "型 9: Name・Type・InUse"
+         ],
+         [
+          "Pci[]",
+          "PciDevice",
+          "cfgmgr32: Vendor・Device (16 進 ID)・Name・Class"
+         ],
+         [
+          "DeviceNodes / UsbDevices",
+          "int",
+          "デバイスツリーのノード数・USB 数"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "pc.json は %APPDATA%\\SiliconQuest\\pc.json に起動のたびに書く (UTF-8)。pc-snapshot.json は Core に埋め込んだ控え (リソース名 SiliconQuest.Core.Data.pc-snapshot.json、作者の PC Intel N95・2026-10-10)。製造番号・UUID・資産番号の項目は持たない。"
+      }
+     ]
+    },
+    {
+     "title": "台本のデータ型 (Content/Models.cs)",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "型",
+         "項目",
+         "説明"
+        ],
+        "widths": [
+         "30mm",
+         "50mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Stage",
+          "No / Title / MapName / Phase / Goal",
+          "番号 1〜12・名前・マップ名・地方・目標"
+         ],
+         [
+          "Stage",
+          "Beats / Quiz / Terms",
+          "コマの列・クイズ 3 問・用語"
+         ],
+         [
+          "Beat",
+          "Scene / Speaker / Text",
+          "場面 ID (描画関数の名前)・話し手・台詞 ({key} 差し込みあり)"
+         ],
+         [
+          "QuizQuestion",
+          "Question / Choices / Answer / Explanation",
+          "問題・選択肢 3 つ・正解の添字・解説"
+         ],
+         [
+          "Term",
+          "Word / Description / Stage",
+          "用語・説明・解放されるステージ"
+         ],
+         [
+          "Phase",
+          "Semi / Board / Fab / Pcb / Ship",
+          "半導体 / 基板 / チップ工場 / 基板工場 / 出荷"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "話し手は ピコ・シリコン・トランジスタ・マザーボード・工場長 の 5 人。台本は 12 ステージ・75 コマ・36 問・64 語。全コマの台詞と場面 ID は機能説明書 第 6 章に載せた。"
+      }
+     ]
+    },
+    {
+     "title": "差し込み値 (QuestFacts)",
+     "blocks": [
+      {
+       "p": "台詞の {key} を置き換える値。下表は控えの PC で計算した値 (模型の値は PC によらず同じ、pc.* はこの PC の実測で変わる)。"
+      },
+      {
+       "table": {
+        "head": [
+         "キー",
+         "値 (控え)"
+        ],
+        "widths": [
+         "40mm",
+         ""
+        ],
+        "rows": [
+         [
+          "ni27",
+          "1.1×10^10"
+         ],
+         [
+          "ni125",
+          "5.2×10^12"
+         ],
+         [
+          "dope.ratio",
+          "500,000"
+         ],
+         [
+          "dope.n",
+          "1×10^17"
+         ],
+         [
+          "dope.gain",
+          "925 万"
+         ],
+         [
+          "diode.v1ma",
+          "0.66"
+         ],
+         [
+          "diode.mv",
+          "60"
+         ],
+         [
+          "diode.tc",
+          "2.1"
+         ],
+         [
+          "ss",
+          "77"
+         ],
+         [
+          "onoff",
+          "56 万"
+         ],
+         [
+          "leak.hot",
+          "28"
+         ],
+         [
+          "add.a",
+          "9"
+         ],
+         [
+          "add.b",
+          "5"
+         ],
+         [
+          "add.r",
+          "14"
+         ],
+         [
+          "dram.win",
+          "64"
+         ],
+         [
+          "qlc.mv",
+          "375"
+         ],
+         [
+          "clk.cm",
+          "2.9"
+         ],
+         [
+          "pow.v10",
+          "19"
+         ],
+         [
+          "pc.cpu",
+          "Intel N95"
+         ],
+         [
+          "pc.mem",
+          "DDR4 SO-DIMM 16GB (1 枚・2400MT/s)"
+         ],
+         [
+          "pc.board",
+          "Default string"
+         ],
+         [
+          "pc.chassis",
+          "デスクトップ"
+         ],
+         [
+          "pc.pci",
+          "15"
+         ],
+         [
+          "pc.cpuv",
+          "1.0"
+         ],
+         [
+          "vrm.duty",
+          "9"
+         ],
+         [
+          "vrm.vout",
+          "1.25"
+         ],
+         [
+          "vrm.phases",
+          "16"
+         ],
+         [
+          "vrm.load",
+          "160"
+         ],
+         [
+          "vrm.per",
+          "10"
+         ],
+         [
+          "vrm.eff",
+          "93"
+         ],
+         [
+          "vrm.droop",
+          "144"
+         ],
+         [
+          "bus.12",
+          "6.9"
+         ],
+         [
+          "bus.48",
+          "0.43"
+         ],
+         [
+          "ldo.loss",
+          "85"
+         ],
+         [
+          "p5.fr4",
+          "28"
+         ],
+         [
+          "p6.m6",
+          "80"
+         ],
+         [
+          "y.phone.n",
+          "584"
+         ],
+         [
+          "y.phone.y",
+          "92"
+         ],
+         [
+          "y.gpu.n",
+          "68"
+         ],
+         [
+          "y.gpu.y",
+          "57"
+         ],
+         [
+          "days.pc",
+          "216"
+         ],
+         [
+          "days.phone",
+          "203"
+         ],
+         [
+          "days.server",
+          "261"
+         ],
+         [
+          "days.mcu",
+          "169"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "知識データ (Knowledge)",
+     "blocks": [
+      {
+       "h3": "DeviceProfile (4 種の機器)"
+      },
+      {
+       "table": {
+        "head": [
+         "項目",
+         "型",
+         "説明"
+        ],
+        "widths": [
+         "50mm",
+         "24mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Class",
+          "DeviceClass",
+          "Pc / Phone / Server / Embedded"
+         ],
+         [
+          "Name / Short",
+          "string",
+          "表示名 / 短い名前"
+         ],
+         [
+          "Example",
+          "string",
+          "代表的な製品構成"
+         ],
+         [
+          "Chip / Node / Package / Memory",
+          "string",
+          "チップ・工程・パッケージ・メモリ"
+         ],
+         [
+          "BoardLayers / BoardNote",
+          "string",
+          "基板の層数と材料・厚さ"
+         ],
+         [
+          "PowerIn / Io / Boot",
+          "string",
+          "電源の入り方・接続・起動の手順"
+         ],
+         [
+          "Parts",
+          "int",
+          "部品点数 (約)"
+         ],
+         [
+          "PartsCertainty",
+          "Certainty",
+          "部品点数の確かさ"
+         ]
+        ]
+       }
+      },
+      {
+       "h3": "ChipSpec (歩留まりの 6 チップ)"
+      },
+      {
+       "table": {
+        "head": [
+         "チップ",
+         "機器",
+         "工程",
+         "ウェハー mm",
+         "ダイ mm",
+         "D0",
+         "ウェハー $",
+         "確かさ"
+        ],
+        "widths": [
+         "",
+         "28mm",
+         "14mm",
+         "18mm",
+         "18mm",
+         "12mm",
+         "18mm",
+         "14mm"
+        ],
+        "rows": [
+         [
+          "スマホ SoC",
+          "スマホ向け",
+          "N3P",
+          "300",
+          "10.5×10",
+          "0.08",
+          "20,000",
+          "推定"
+         ],
+         [
+          "PC の CPU タイル",
+          "PC 向け",
+          "18A",
+          "300",
+          "10×11",
+          "0.15",
+          "25,000",
+          "推定"
+         ],
+         [
+          "サーバー CPU のチップレット",
+          "ハイクラスサーバー向け",
+          "N2",
+          "300",
+          "8×9",
+          "0.1",
+          "30,000",
+          "報道"
+         ],
+         [
+          "AI GPU のダイ 1 枚",
+          "ハイクラスサーバー向け",
+          "4NP",
+          "300",
+          "26×31",
+          "0.07",
+          "17,000",
+          "推定"
+         ],
+         [
+          "マイコン",
+          "電子デバイス向け",
+          "40nm",
+          "200",
+          "3×3",
+          "0.1",
+          "1,500",
+          "推定"
+         ],
+         [
+          "DRAM (16Gb)",
+          "PC 向け",
+          "1b",
+          "300",
+          "7×9.5",
+          "0.1",
+          "8,000",
+          "推定"
+         ]
+        ]
+       }
+      },
+      {
+       "h3": "工程表 (SupplyChain)"
+      },
+      {
+       "table": {
+        "head": [
+         "機器",
+         "ID",
+         "工程",
+         "段",
+         "日数",
+         "開始〜終了"
+        ],
+        "widths": [
+         "30mm",
+         "13mm",
+         "",
+         "20mm",
+         "12mm",
+         "22mm"
+        ],
+        "rows": [
+         [
+          "PC 向け",
+          "mg",
+          "珪石→金属シリコン",
+          "材料",
+          "10",
+          "0〜10"
+         ],
+         [
+          "PC 向け",
+          "poly",
+          "ポリシリコン (11N)",
+          "材料",
+          "14",
+          "10〜24"
+         ],
+         [
+          "PC 向け",
+          "wafer",
+          "単結晶→ウェハー",
+          "材料",
+          "30",
+          "24〜54"
+         ],
+         [
+          "PC 向け",
+          "fe",
+          "前工程 (18A)",
+          "チップ",
+          "100",
+          "54〜154"
+         ],
+         [
+          "PC 向け",
+          "sort",
+          "ウェハーテスト",
+          "チップ",
+          "7",
+          "154〜161"
+         ],
+         [
+          "PC 向け",
+          "be",
+          "後工程 Foveros・パッケージ",
+          "チップ",
+          "30",
+          "161〜191"
+         ],
+         [
+          "PC 向け",
+          "pcb",
+          "マザーボードの基板 (8 層)",
+          "基板・部品",
+          "21",
+          "9〜30"
+         ],
+         [
+          "PC 向け",
+          "parts",
+          "VRM・コネクタなどの部品",
+          "基板・部品",
+          "30",
+          "0〜30"
+         ],
+         [
+          "PC 向け",
+          "smt",
+          "実装・BIOS 書込み・検査",
+          "組立・出荷",
+          "10",
+          "30〜40"
+         ],
+         [
+          "PC 向け",
+          "pc",
+          "PC に組立・出荷",
+          "組立・出荷",
+          "25",
+          "191〜216"
+         ],
+         [
+          "スマホ向け",
+          "mg",
+          "珪石→金属シリコン",
+          "材料",
+          "10",
+          "0〜10"
+         ],
+         [
+          "スマホ向け",
+          "poly",
+          "ポリシリコン (11N)",
+          "材料",
+          "14",
+          "10〜24"
+         ],
+         [
+          "スマホ向け",
+          "wafer",
+          "単結晶→ウェハー",
+          "材料",
+          "30",
+          "24〜54"
+         ],
+         [
+          "スマホ向け",
+          "fe",
+          "前工程 (N3P)",
+          "チップ",
+          "100",
+          "54〜154"
+         ],
+         [
+          "スマホ向け",
+          "sort",
+          "ウェハーテスト",
+          "チップ",
+          "7",
+          "154〜161"
+         ],
+         [
+          "スマホ向け",
+          "dram",
+          "LPDDR5X (DRAM)",
+          "基板・部品",
+          "90",
+          "54〜144"
+         ],
+         [
+          "スマホ向け",
+          "be",
+          "後工程 InFO-PoP",
+          "チップ",
+          "25",
+          "161〜186"
+         ],
+         [
+          "スマホ向け",
+          "pcb",
+          "基板 (HDI・SLP)",
+          "基板・部品",
+          "28",
+          "158〜186"
+         ],
+         [
+          "スマホ向け",
+          "smt",
+          "実装・RF 校正・検査",
+          "組立・出荷",
+          "10",
+          "186〜196"
+         ],
+         [
+          "スマホ向け",
+          "set",
+          "組立・出荷",
+          "組立・出荷",
+          "7",
+          "196〜203"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "mg",
+          "珪石→金属シリコン",
+          "材料",
+          "10",
+          "0〜10"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "poly",
+          "ポリシリコン (11N)",
+          "材料",
+          "14",
+          "10〜24"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "wafer",
+          "単結晶→ウェハー",
+          "材料",
+          "30",
+          "24〜54"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "fe",
+          "前工程 (4NP)",
+          "チップ",
+          "110",
+          "54〜164"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "sort",
+          "ウェハーテスト",
+          "チップ",
+          "7",
+          "164〜171"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "hbm",
+          "HBM (12 段に積む)",
+          "基板・部品",
+          "100",
+          "54〜154"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "be",
+          "後工程 CoWoS-L",
+          "チップ",
+          "45",
+          "171〜216"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "pcb",
+          "GPU ベースボード (20 層超)",
+          "基板・部品",
+          "45",
+          "171〜216"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "smt",
+          "実装・検査",
+          "組立・出荷",
+          "14",
+          "216〜230"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "rack",
+          "ラック統合・高温試験",
+          "組立・出荷",
+          "21",
+          "230〜251"
+         ],
+         [
+          "ハイクラスサーバー向け",
+          "ship",
+          "出荷",
+          "組立・出荷",
+          "10",
+          "251〜261"
+         ],
+         [
+          "電子デバイス向け",
+          "mg",
+          "珪石→金属シリコン",
+          "材料",
+          "10",
+          "0〜10"
+         ],
+         [
+          "電子デバイス向け",
+          "poly",
+          "ポリシリコン (11N)",
+          "材料",
+          "14",
+          "10〜24"
+         ],
+         [
+          "電子デバイス向け",
+          "wafer",
+          "単結晶→ウェハー",
+          "材料",
+          "30",
+          "24〜54"
+         ],
+         [
+          "電子デバイス向け",
+          "fe",
+          "前工程 (40nm・200mm)",
+          "チップ",
+          "60",
+          "54〜114"
+         ],
+         [
+          "電子デバイス向け",
+          "sort",
+          "ウェハーテスト",
+          "チップ",
+          "5",
+          "114〜119"
+         ],
+         [
+          "電子デバイス向け",
+          "be",
+          "後工程 QFN (ワイヤーボンド)",
+          "チップ",
+          "21",
+          "119〜140"
+         ],
+         [
+          "電子デバイス向け",
+          "dist",
+          "代理店の在庫",
+          "チップ",
+          "14",
+          "140〜154"
+         ],
+         [
+          "電子デバイス向け",
+          "pcb",
+          "基板 (2 層)",
+          "基板・部品",
+          "7",
+          "147〜154"
+         ],
+         [
+          "電子デバイス向け",
+          "smt",
+          "実装・書込み・検査",
+          "組立・出荷",
+          "5",
+          "154〜159"
+         ],
+         [
+          "電子デバイス向け",
+          "set",
+          "製品に組立・出荷",
+          "組立・出荷",
+          "10",
+          "159〜169"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "合計日数 (推定): PC 向け 216 日・スマホ向け 203 日・ハイクラスサーバー向け 261 日・電子デバイス向け 169 日。工程の確かさはすべて推定。"
+      }
+     ]
+    },
+    {
+     "title": "模型の定数 (Sim)",
+     "blocks": [
+      {
+       "h3": "MosParams (トランジスタ)"
+      },
+      {
+       "table": {
+        "head": [
+         "名前",
+         "Vdd V",
+         "Vth V",
+         "Ispec A",
+         "N",
+         "λ"
+        ],
+        "rows": [
+         [
+          "PC 向け CPU",
+          1,
+          0.3,
+          1.1e-06,
+          1.3,
+          0.08
+         ],
+         [
+          "スマホ向け SoC",
+          0.75,
+          0.32,
+          1.1e-06,
+          1.3,
+          0.08
+         ],
+         [
+          "サーバー向け GPU",
+          0.8,
+          0.3,
+          1.1e-06,
+          1.3,
+          0.08
+         ],
+         [
+          "電子機器のマイコン",
+          1.1,
+          0.45,
+          6e-07,
+          1.3,
+          0.08
+         ]
+        ]
+       }
+      },
+      {
+       "h3": "Regulator (電源)"
+      },
+      {
+       "table": {
+        "head": [
+         "名前",
+         "方式",
+         "Vin",
+         "Vout",
+         "相",
+         "最大 A",
+         "1 相定格 A",
+         "周波数 Hz",
+         "LL mΩ"
+        ],
+        "widths": [
+         "",
+         "12mm",
+         "10mm",
+         "11mm",
+         "9mm",
+         "13mm",
+         "15mm",
+         "17mm",
+         "12mm"
+        ],
+        "rows": [
+         [
+          "PC: CPU コア (VRM)",
+          "Buck",
+          12,
+          1.25,
+          16,
+          280,
+          90,
+          500000,
+          0.9
+         ],
+         [
+          "スマホ: SoC の CPU (PMIC)",
+          "Buck",
+          3.85,
+          0.75,
+          4,
+          12,
+          5,
+          2400000,
+          0
+         ],
+         [
+          "サーバー: GPU コア (12V→0.8V)",
+          "Buck",
+          12,
+          0.8,
+          48,
+          1750,
+          70,
+          600000,
+          0.05
+         ],
+         [
+          "電子機器: マイコン (LDO 5V→3.3V)",
+          "Ldo",
+          5,
+          3.3,
+          1,
+          0.8,
+          0,
+          0,
+          0
+         ]
+        ]
+       }
+      },
+      {
+       "h3": "BoardMaterial (基板材料)"
+      },
+      {
+       "table": {
+        "head": [
+         "材料",
+         "Dk",
+         "Df",
+         "銅損係数",
+         "使われ方"
+        ],
+        "rows": [
+         [
+          "FR-4 (標準)",
+          4.2,
+          0.02,
+          0.1,
+          "普及帯の PC・電子機器"
+         ],
+         [
+          "FR-4 (中損失)",
+          3.8,
+          0.01,
+          0.09,
+          "ハイエンド PC"
+         ],
+         [
+          "低損失 (MEGTRON 6 級)",
+          3.4,
+          0.004,
+          0.075,
+          "サーバー"
+         ],
+         [
+          "超低損失 (MEGTRON 7/8 級)",
+          3.3,
+          0.002,
+          0.07,
+          "AI サーバー"
+         ]
+        ]
+       }
+      },
+      {
+       "h3": "Link (高速信号の規格)"
+      },
+      {
+       "table": {
+        "head": [
+         "規格",
+         "GT/s",
+         "符号",
+         "Nyquist GHz",
+         "予算 dB",
+         "基板以外 dB",
+         "予算の確かさ"
+        ],
+        "rows": [
+         [
+          "PCIe 3.0",
+          8,
+          "NRZ",
+          4,
+          22,
+          9,
+          "-"
+         ],
+         [
+          "PCIe 4.0",
+          16,
+          "NRZ",
+          8,
+          28,
+          11,
+          "-"
+         ],
+         [
+          "PCIe 5.0",
+          32,
+          "NRZ",
+          16,
+          36,
+          15,
+          "-"
+         ],
+         [
+          "PCIe 6.0",
+          64,
+          "PAM4",
+          16,
+          32,
+          14,
+          "-"
+         ],
+         [
+          "PCIe 7.0",
+          128,
+          "PAM4",
+          32,
+          36,
+          16,
+          "推定"
+         ],
+         [
+          "DDR5-6400",
+          6.4,
+          "NRZ",
+          3.2,
+          12,
+          5,
+          "推定"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "パレットと効果音",
+     "blocks": [
+      {
+       "items": [
+        [
+         "パレット",
+         "16 色 (0 黒・1 紺・2 プラム・3 森・4 茶・5 スレート・6 銀・7 白・8 赤・9 橙・10 黄・11 緑・12 空・13 ラベンダー・14 ピンク・15 ピーチ)。スプライトは 16 進 1 文字で色を書き、'.' と空白は透明"
+        ],
+        [
+         "効果音",
+         "Blip 880Hz / Select 660Hz / Confirm 784→1046Hz / Correct 3 音 / Wrong 196→147Hz / Clear 4 音"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "外部インターフェース",
+   "sections": [
+    {
+     "title": "コマンドライン",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "プログラム",
+         "引数",
+         "動作"
+        ],
+        "widths": [
+         "44mm",
+         "52mm",
+         ""
+        ],
+        "rows": [
+         [
+          "SiliconQuest.exe",
+          "(なし)",
+          "通常起動"
+         ],
+         [
+          "SiliconQuest.exe",
+          "--shots <フォルダ>",
+          "全 94 画面を PNG (2 倍) で保存して終了 (窓は開かない・この PC は調べない)"
+         ],
+         [
+          "SiliconQuest.Tests",
+          "(なし)",
+          "全テストを実行 (dotnet run --project tests\\SiliconQuest.Tests)"
+         ],
+         [
+          "SiliconQuest.Tests",
+          "--filter <文字列>",
+          "名前に文字列を含むテストだけ実行"
+         ],
+         [
+          "SiliconQuest.Tests",
+          "--dump-pc <パス>",
+          "この PC を調べて控えの JSON を書き出す"
+         ],
+         [
+          "SiliconQuest.Tests",
+          "--make-icon <パス>",
+          "アイコンを書き出す"
+         ]
+        ]
+       }
+      },
+      {
+       "note": "Program.cs の説明コメントには「--probe (この PC を調べて JSON を標準出力へ)」とあるが、コードには実装されていない (12 章)。"
+      }
+     ]
+    },
+    {
+     "title": "OS の API",
+     "blocks": [
+      {
+       "items": [
+        [
+         "GetSystemFirmwareTable",
+         "kernel32。プロバイダー 'RSMB' で SMBIOS の生データを読む"
+        ],
+        [
+         "cfgmgr32",
+         "CM_Locate_DevNodeW・CM_Get_Child・CM_Get_Sibling・CM_Get_Device_IDW・CM_Get_DevNode_Registry_PropertyW (説明・クラス・表示名)"
+        ],
+        [
+         "レジストリ",
+         "HKLM\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0 の ProcessorNameString (読むだけ)"
+        ],
+        [
+         "ファイル",
+         "%APPDATA%\\SiliconQuest\\ と ピクチャ\\SiliconQuest\\ への書き込み"
+        ]
+       ],
+       "head": "API"
+      },
+      {
+       "p": "ネットワーク・外部サービスへの接続は無い。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "処理仕様",
+   "sections": [
+    {
+     "title": "半導体とトランジスタの模型",
+     "blocks": [
+      {
+       "items": [
+        [
+         "熱電圧",
+         "Vt = kT/q (k = 8.617333e-5 eV/K)。27℃ で約 25.9mV"
+        ],
+        [
+         "バンドギャップ",
+         "Varshni の式 Eg(T) = 1.17 − 4.73e-4·T²/(T+636) eV"
+        ],
+        [
+         "真性キャリア密度",
+         "ni = √(Nc·Nv)·exp(−Eg/2kT)、Nc = 2.86e19・Nv = 3.10e19 (300K、Green 1990) を (T/300)^1.5 で換算。27℃ で約 1.1×10^10/cm³"
+        ],
+        [
+         "ドーピング",
+         "n = Nd/2 + √(Nd²/4 + ni²)、p = ni²/n (質量作用の法則)"
+        ],
+        [
+         "ダイオード",
+         "I = Is(exp(V/nVt) − 1)、Is は ni² に比例して温度で増える。60mV で 10 倍・約 −2mV/℃"
+        ],
+        [
+         "MOSFET (EKV 型)",
+         "Id = Ispec·(F(Vgs−Vth) − F(Vgs−Vth−n·Vds))·(1 + λVds)、F(v) = ln²(1 + exp(v/2nVt))。Vth は −0.8mV/℃"
+        ],
+        [
+         "しきい値下の傾き",
+         "S = n × 60mV/桁 (n = 1.3 で約 78mV/桁)"
+        ],
+        [
+         "ゲート遅れ・動的電力",
+         "遅れ = C·Vdd / (2·Ion)、P = α·C·V²·f"
+        ],
+        [
+         "論理",
+         "NAND だけの全加算器 (NAND 9 個) で 4 桁の順次桁上げ加算"
+        ],
+        [
+         "DRAM・NAND",
+         "リフレッシュ周期 85℃ 以下 64ms・超えたら 32ms。NAND の段 = 2^ビット数、1 段の幅 = 6V / 段数"
+        ]
+       ],
+       "head": "模型"
+      }
+     ]
+    },
+    {
+     "title": "歩留まり・電源・信号の模型",
+     "blocks": [
+      {
+       "items": [
+        [
+         "ダイ数",
+         "格子に並べて数える (端 3mm・スクライブ 0.1mm、格子のずらし方を 4 通り試し最大を採用)。近似式 DPW ≈ π(d/2)²/S − πd/√(2S) も表示"
+        ],
+        [
+         "歩留まり",
+         "ポアソン Y = exp(−A·D0)、マーフィー Y = ((1 − e^{−AD0})/AD0)²。ウェハーマップは欠陥数を面積×D0 のポアソン乱数で落とす (種 7)"
+        ],
+        [
+         "良品 1 個の値段",
+         "ウェハー代 ÷ (ダイ数 × 歩留まり)"
+        ],
+        [
+         "降圧回路",
+         "D = Vout/Vin。Vout = Vset − I·R_LL。リップル = (Vin − Vout)·D/(L·f)。導通損 = 相数·(I相² + リップル²/12)·(D·Rhigh + (1−D)·Rlow + DCR)。切替損 = 相数·½·Vin·I相·遷移時間·f。固定損 = 相数·固定分·f/500kHz"
+        ],
+        [
+         "相を減らす",
+         "1 相 60% 以下に収まる最少の相数 (1〜最大) で動かす"
+        ],
+        [
+         "LDO",
+         "熱 = (Vin − Vout)·I、静止損 = Vin × 0.5mA"
+        ],
+        [
+         "配電損失",
+         "(P/V)²·R。12V→48V で 1/16"
+        ],
+        [
+         "基板の損失",
+         "dB/inch = 2.3·f·Df·√Dk + 銅損係数·√f (f は Nyquist GHz)。基板に使える予算 = 予算 − 基板以外の損失、届く長さ = 予算/1 inch の損失"
+        ],
+        [
+         "目の開き",
+         "clamp((1 − 損失合計/予算)×2.2, 0, 1)、PAM4 はその 1/3。0.02 以下「目が閉じた」、0.15 未満「ぎりぎり」、それ以外「読める」"
+        ]
+       ],
+       "head": "模型"
+      }
+     ]
+    },
+    {
+     "title": "工程表とゲームの規則",
+     "blocks": [
+      {
+       "items": [
+        [
+         "工程の日程",
+         "前の工程 (After) の終わりの最大から始める。前の無い基板・部品の工程は、後に続く工程の開始に間に合う最も遅い日に寄せる (ジャストインタイム)。合計日数 = 終了日の最大"
+        ],
+        [
+         "鍵",
+         "ステージ 1 は最初から、n≥2 は n−1 のクリアで開く"
+        ],
+        [
+         "得点・★",
+         "3.2 節 F08 のとおり"
+        ],
+        [
+         "文字送り",
+         "表示文字数 = 経過秒 × TextSpeed"
+        ],
+        [
+         "フェード",
+         "Fade を 1 秒あたり 4 の速さで 0→1 (画面を替える)→0。Fade×4 の段階でディザを重ねる"
+        ],
+        [
+         "マップの歩行",
+         "選び替えるとロボットが 1/3.5 秒かけて前のノードから歩く"
+        ]
+       ],
+       "head": "規則"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "非機能",
+   "sections": [
+    {
+     "title": "性能・信頼性・セキュリティ",
+     "blocks": [
+      {
+       "items": [
+        [
+         "性能",
+         "約 60fps (15ms タイマー) で描画。この PC の読み取りは数十ミリ秒"
+        ],
+        [
+         "権限",
+         "管理者権限は不要。レジストリ・SMBIOS・デバイスツリーは読むだけ"
+        ],
+        [
+         "個人情報",
+         "製造番号・UUID・資産番号は読まない (テストで控えに含まれないことを確認)"
+        ],
+        [
+         "耐障害",
+         "SMBIOS やデバイスツリーが読めない PC でも続行し、両方読めなければ控えを使う。保存の失敗は無視して遊べるようにする。壊れた progress.json は捨てる"
+        ],
+        [
+         "描画の安全",
+         "実測値が無い場合は「(未取得)」を描き、例外にしない。長い名前・空の名前の PC でも台詞が 3 行に収まることをテストで確認"
+        ],
+        [
+         "ログ",
+         "ログファイルは出さない"
+        ],
+        [
+         "秘密情報",
+         "扱わない"
+        ]
+       ],
+       "head": "観点"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "設定",
+   "sections": [
+    {
+     "title": "設定項目",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "項目",
+         "場所",
+         "既定",
+         "変え方"
+        ],
+        "widths": [
+         "30mm",
+         "50mm",
+         "18mm",
+         ""
+        ],
+        "rows": [
+         [
+          "音",
+          "progress.json Muted",
+          "ON",
+          "M キー"
+         ],
+         [
+          "文字の速さ",
+          "progress.json TextSpeed",
+          "40",
+          "+ / - キー (10〜120)"
+         ],
+         [
+          "全画面",
+          "保存しない",
+          "窓",
+          "F11"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "設定ファイル・接続文字列・環境変数による設定は無い。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ビルド・配置・運用",
+   "sections": [
+    {
+     "title": "手順",
+     "blocks": [
+      {
+       "code": "ビルド   dotnet build SiliconQuest.slnx\n発行     dotnet publish src\\SiliconQuest.App -c Release -o dist   (起動.cmd が dist の無いときに実行)\n起動     起動.cmd または dist\\SiliconQuest.exe\n撮影     dist\\SiliconQuest.exe --shots docs\\screenshots\nテスト   dotnet run --project tests\\SiliconQuest.Tests\n控えの作り直し  dotnet run --project tests\\SiliconQuest.Tests -- --dump-pc src\\SiliconQuest.Core\\Data\\pc-snapshot.json"
+      },
+      {
+       "p": "インストーラーは無い。配置は dist フォルダーを置くだけ (.NET 10 デスクトップランタイムが必要)。バックアップするなら %APPDATA%\\SiliconQuest\\progress.json。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "テスト",
+   "sections": [
+    {
+     "title": "テストの種類と件数",
+     "blocks": [
+      {
+       "p": "tests\\SiliconQuest.Tests は外部パッケージを使わない自作ランナー ([Test] 属性のメソッドを反射で集めて実行) で、43 件 (CoreTests 29 件・AppTests 14 件) を持つ (属性の数をコードから数えた)。"
+      },
+      {
+       "table": {
+        "head": [
+         "区分",
+         "主な確認内容"
+        ],
+        "widths": [
+         "28mm",
+         ""
+        ],
+        "rows": [
+         [
+          "模型 (Core)",
+          "ni が 27℃ で約 1e10 で温度で増える、ダイオード 60mV/桁と −2mV/℃、ドーピング、科学表記、オン/オフ比と約 78mV/桁、熱で漏れが増える、電流の単調性、インバーターの反転、動的電力 V²、NAND 全加算器と 4 桁加算の全組合せ、DRAM リフレッシュと NAND の段、ダイ数と近似式、歩留まりの式、ウェハーマップの再現性、降圧のデューティと相電流、相を減らすと効率が上がる、LDO と配電損失 1/16、材料と届く長さ、目と PAM4、工程表の順序"
+         ],
+         [
+          "PC の読み取り",
+          "SMBIOS 構造の解析、PCI ID と名前、控えが読めて製造番号を持たない、この PC を実際に調べられる"
+         ],
+         [
+          "台本",
+          "差し込みが全部埋まる、空の PC でも壊れない、12 ステージ各 3 問で答えの位置が範囲内、4 種の機器がそろう、採点と保存"
+         ],
+         [
+          "画面 (App)",
+          "全台詞が会話窓 3 行に収まる (長い名前の PC でも)、クイズと用語が枠に収まる、場面と描画関数が一対一、全場面を控え・空・長い名前の PC で描ける、台詞の 1 回目で全文・2 回目で次へ、最後のコマの次はクイズ・クイズの後は結果、マップの鍵、タイトルから各画面へ、図鑑の全項目、実験室の全タブ全行、実験室の値の変え方、自動撮影で全画面を保存"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "制約事項・既知の課題",
+   "sections": [
+    {
+     "title": "制約事項",
+     "blocks": [
+      {
+       "ul": [
+        "模型の値は傾向をつかむための計算であり、実物の測定値ではない。工程表の日数、AI GPU 基板の層数、部品点数、VRM 部品値、Gen7 と DDR5 の損失予算などは推定。",
+        "台詞と事実は 2026-10-10 時点の調査にもとづく。",
+        "この PC の読み取りは Windows の API に依存し、仮想マシンなどでは読めない項目が空になる。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "既知の課題 (コードから確認したもの)",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "No",
+         "内容",
+         "影響"
+        ],
+        "widths": [
+         "10mm",
+         "",
+         "55mm"
+        ],
+        "rows": [
+         [
+          "1",
+          "実験室の信号タブは M キーで材料を替える作り (LabScene.Key) だが、GameForm.HandleKey が M を音の ON/OFF として先に処理して return するため、M は Scene に届かない",
+          "信号タブで材料を替えられない (FR-4 標準のまま)。押すと音が切り替わる"
+         ],
+         [
+          "2",
+          "Program.cs の説明コメントに --probe 引数があるが、Main には処理が無い",
+          "--probe を付けても通常起動になる"
+         ],
+         [
+          "3",
+          "pc.json は起動時と R で書き込むが、読み込みには使っていない (毎回調べ直す)",
+          "動作への影響は無い"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ソースファイル一覧",
+   "appendix": true,
+   "sections": [
+    {
+     "title": "ファイルごとの役割",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "行数",
+         "役割"
+        ],
+        "widths": [
+         "64mm",
+         "14mm",
+         ""
+        ],
+        "rows": [
+         [
+          "App/Program.cs",
+          "33",
+          "起動・--shots"
+         ],
+         [
+          "App/GameForm.cs",
+          "200",
+          "ウィンドウ・キーとクリック・全画面・画面保存"
+         ],
+         [
+          "App/Shots.cs",
+          "78",
+          "自動撮影"
+         ],
+         [
+          "App/Engine/Game.cs",
+          "139",
+          "Scene 基底と Game (画面切替・保存・調べ直し)"
+         ],
+         [
+          "App/Engine/PixelCanvas.cs",
+          "411",
+          "384×216 キャンバスと描画命令・文字の折り返し"
+         ],
+         [
+          "App/Engine/Ui.cs",
+          "103",
+          "HUD・会話窓・★・指差し・操作説明"
+         ],
+         [
+          "App/Engine/Sfx.cs",
+          "96",
+          "効果音の生成と再生"
+         ],
+         [
+          "App/Art/StageArt.cs",
+          "171",
+          "場面 ID と描画関数の対応表・共通部品"
+         ],
+         [
+          "App/Art/StageArt.Semi.cs",
+          "613",
+          "STAGE 1〜3 の 19 場面"
+         ],
+         [
+          "App/Art/StageArt.Board.cs",
+          "630",
+          "STAGE 4〜7 の 24 場面"
+         ],
+         [
+          "App/Art/StageArt.Fab.cs",
+          "528",
+          "STAGE 8〜10 の 18 場面"
+         ],
+         [
+          "App/Art/StageArt.Ship.cs",
+          "276",
+          "STAGE 11〜12 の 13 場面"
+         ],
+         [
+          "App/Scenes/TitleScene.cs",
+          "118",
+          "タイトル"
+         ],
+         [
+          "App/Scenes/MapScene.cs",
+          "170",
+          "ワールドマップ"
+         ],
+         [
+          "App/Scenes/StageScene.cs",
+          "136",
+          "ステージ本編"
+         ],
+         [
+          "App/Scenes/QuizScene.cs",
+          "178",
+          "クイズ"
+         ],
+         [
+          "App/Scenes/ResultScene.cs",
+          "74",
+          "結果"
+         ],
+         [
+          "App/Scenes/GlossaryScene.cs",
+          "109",
+          "用語ずかん"
+         ],
+         [
+          "App/Scenes/LabScene.cs",
+          "587",
+          "実験室 7 タブ"
+         ],
+         [
+          "Core/Content/Models.cs",
+          "47",
+          "台本のデータ型"
+         ],
+         [
+          "Core/Content/StageCatalog.cs",
+          "367",
+          "12 ステージの台本"
+         ],
+         [
+          "Core/Content/QuestFacts.cs",
+          "149",
+          "差し込み値"
+         ],
+         [
+          "Core/Game/GameProgress.cs",
+          "96",
+          "進み具合と採点"
+         ],
+         [
+          "Core/Knowledge/Devices.cs",
+          "137",
+          "4 種の機器・6 チップ"
+         ],
+         [
+          "Core/Knowledge/SupplyChain.cs",
+          "101",
+          "工程表と日程計算"
+         ],
+         [
+          "Core/Lab/PcProbe.cs",
+          "479",
+          "SMBIOS・PCI・CPU 名の読み取り、控え"
+         ],
+         [
+          "Core/Pixel/Sprites.cs",
+          "557",
+          "パレットとスプライト"
+         ],
+         [
+          "Core/Sim/Semi.cs",
+          "76",
+          "シリコンの模型"
+         ],
+         [
+          "Core/Sim/Mosfet.cs",
+          "167",
+          "MOSFET・論理・メモリ"
+         ],
+         [
+          "Core/Sim/Power.cs",
+          "109",
+          "電源回路"
+         ],
+         [
+          "Core/Sim/Channel.cs",
+          "71",
+          "高速信号"
+         ],
+         [
+          "Core/Sim/Yield.cs",
+          "106",
+          "ダイ数・歩留まり"
+         ],
+         [
+          "Core/Data/pc-snapshot.json",
+          "-",
+          "控え (埋め込み)"
+         ],
+         [
+          "tests/…/CoreTests.cs・AppTests.cs",
+          "455・277",
+          "テスト"
+         ],
+         [
+          "tests/…/TestRunner.cs・Program.cs・IconMaker.cs",
+          "86・38・71",
+          "ランナー・引数・アイコン生成"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
